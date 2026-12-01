@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123b70">
+  <title>Multiservicios Cantuti | Simulador de préstamos</title>
+  <style>
+    :root {
+      --azul: #123b70;
+      --azul2: #1c5b9d;
+      --fondo: #f3f6fb;
+      --texto: #1d2939;
+      --muted: #667085;
+      --borde: #dce4ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Arial, Helvetica, sans-serif;
+      color: var(--texto); background: var(--fondo);
+    }
+    header {
+      background: linear-gradient(135deg, #0d2d56, #1d5b9a);
+      color: white; padding: 30px 18px 38px; text-align: center;
+    }
+    .marca { font-size: clamp(25px, 5vw, 36px); font-weight: 800; letter-spacing: 1px; }
+    header p { margin: 9px 0 0; color: #dceaff; }
+    main { width: min(940px, 92%); margin: -18px auto 40px; }
+    .panel {
+      background: white; border-radius: 18px; padding: 25px;
+      box-shadow: 0 10px 30px rgba(16, 42, 76, .09);
+      margin-bottom: 18px;
+    }
+    h1 { font-size: 23px; margin: 0 0 7px; color: var(--azul); }
+    .intro { margin: 0 0 22px; color: var(--muted); line-height: 1.5; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+    label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+    input {
+      width: 100%; border: 1px solid var(--borde); border-radius: 10px;
+      padding: 13px 14px; font-size: 16px; outline: none; background: white;
+    }
+    input:focus { border-color: var(--azul2); box-shadow: 0 0 0 3px #1c5b9a1c; }
+    .ayuda { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .resultado {
+      background: #eff5fc; border: 1px solid #d7e6f7; border-radius: 14px;
+      padding: 19px; margin-top: 22px;
+    }
+    .resultado h2 { margin: 0 0 15px; color: var(--azul); font-size: 18px; }
+    .fila { display: flex; justify-content: space-between; gap: 15px; padding: 8px 0; }
+    .fila span:first-child { color: #526174; }
+    .total {
+      border-top: 1px solid #cbd9e9; margin-top: 7px; padding-top: 14px;
+      font-size: 19px; font-weight: 800; color: var(--azul);
+    }
+    .boton {
+      border: 0; border-radius: 11px; padding: 15px 18px; font-size: 16px;
+      font-weight: 700; cursor: pointer; width: 100%; margin-top: 18px;
+      background: var(--azul); color: white; transition: .2s;
+    }
+    .boton:hover { background: var(--azul2); }
+    .nota { font-size: 12px; color: var(--muted); line-height: 1.55; margin: 14px 0 0; }
+    .aviso {
+      border-left: 4px solid #d69b28; background: #fff8e8; padding: 13px 15px;
+      border-radius: 8px; font-size: 13px; line-height: 1.5; color: #674b16;
+    }
+    footer { text-align: center; color: var(--muted); padding: 0 15px 28px; font-size: 12px; }
+    @media (max-width: 620px) {
+      .grid { grid-template-columns: 1fr; }
+      .panel { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="marca">MULTISERVICIOS CANTUTI</div>
+    <p>Simulador de préstamos semanales</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h1>Simula tu préstamo</h1>
+      <p class="intro">Ingresa la cantidad que necesitas y conoce un ejemplo del total a pagar en una semana.</p>
+
+      <form id="solicitud">
+        <div class="grid">
+          <div>
+            <label for="nombre">Nombre completo</label>
+            <input id="nombre" name="nombre" type="text" maxlength="90" placeholder="Escribe tu nombre" autocomplete="name" required>
+          </div>
+          <div>
+            <label for="telefono">Teléfono de contacto</label>
+            <input id="telefono" name="telefono" type="tel" maxlength="15" placeholder="Tu número de celular" autocomplete="tel" required>
+          </div>
+          <div>
+            <label for="monto">Cantidad que deseas solicitar (MXN)</label>
+            <input id="monto" name="monto" type="number" min="100" max="1999" step="1" value="1000" required>
+            <div class="ayuda">Mínimo $100 · Máximo $1,999 pesos.</div>
+          </div>
+          <div>
+            <label>Plazo</label>
+            <input type="text" value="1 semana" readonly>
+            <div class="ayuda">El pago se muestra como un solo pago semanal.</div>
+          </div>
+        </div>
+
+        <div class="resultado" aria-live="polite">
+          <h2>Resumen de tu simulación</h2>
+          <div class="fila"><span>Monto solicitado</span><strong id="montoVista">$1,000.00</strong></div>
+          <div class="fila"><span>Interés (20%)</span><strong id="interesVista">$200.00</strong></div>
+          <div class="fila total"><span>Total estimado a pagar</span><strong id="totalVista">$1,200.00</strong></div>
+          <div class="fila"><span>Pago al finalizar la semana</span><strong id="pagoVista">$1,200.00</strong></div>
+        </div>
+
+        <div class="aviso" style="margin-top:18px">
+          Esta herramienta ofrece únicamente una simulación informativa. Enviar una solicitud no garantiza la aprobación ni la entrega de un préstamo. Las condiciones definitivas deberán informarse y aceptarse antes de contratar.
+        </div>
+
+        <button class="boton" type="submit">Enviar solicitud por WhatsApp</button>
+        <p class="nota">Al continuar, se abrirá WhatsApp con los datos que proporcionaste para que puedas revisar el mensaje antes de enviarlo. Evita compartir contraseñas, NIP o datos bancarios.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer>© <span id="anio"></span> Multiservicios Cantuti. Todos los derechos reservados.</footer>
+
+  <script>
+    // CONFIGURACIÓN: sustituye este texto por el número de WhatsApp de la empresa.
+    // Usa código de país + número, solo dígitos. México: 52 + número.
+    const WHATSAPP_EMPRESA = "528991260752";
+
+    const interes = 0.20;
+    const montoInput = document.getElementById("monto");
+    const formato = valor => valor.toLocaleString("es-MX", {
+      style: "currency", currency: "MXN"
+    });
+
+    function calcular() {
+      const monto = Number(montoInput.value);
+      const valido = Number.isFinite(monto) && monto >= 100 && monto <= 1999;
+      if (!valido) {
+        document.getElementById("montoVista").textContent = "—";
+        document.getElementById("interesVista").textContent = "—";
+        document.getElementById("totalVista").textContent = "—";
+        document.getElementById("pagoVista").textContent = "—";
+        return null;
+      }
+      const cargo = monto * interes;
+      const total = monto + cargo;
+      document.getElementById("montoVista").textContent = formato(monto);
+      document.getElementById("interesVista").textContent = formato(cargo);
+      document.getElementById("totalVista").textContent = formato(total);
+      document.getElementById("pagoVista").textContent = formato(total);
+      return { monto, cargo, total };
+    }
+
+    montoInput.addEventListener("input", calcular);
+    document.getElementById("anio").textContent = new Date().getFullYear();
+    calcular();
+
+    document.getElementById("solicitud").addEventListener("submit", function(event) {
+      event.preventDefault();
+      const nombre = document.getElementById("nombre").value.trim();
+      const telefono = document.getElementById("telefono").value.trim();
+      const resumen = calcular();
+
+      if (!nombre || !telefono || !resumen) {
+        alert("Revisa tus datos. El monto debe estar entre $100 y $1,999.");
+        return;
+      }
+      if (WHATSAPP_EMPRESA === "PON_AQUI_TU_NUMERO") {
+        alert("Falta configurar el número de WhatsApp de Multiservicios Cantuti. Busca WHATSAPP_EMPRESA en el código y agrega el número con código de país.");
+        return;
+      }
+
+      const mensaje =
+        "Hola, quiero solicitar información sobre un préstamo en Multiservicios Cantuti.%0A%0A" +
+        "Nombre: " + encodeURIComponent(nombre) + "%0A" +
+        "Teléfono: " + encodeURIComponent(telefono) + "%0A" +
+        "Monto solicitado: " + encodeURIComponent(formato(resumen.monto)) + "%0A" +
+        "Interés estimado (20%): " + encodeURIComponent(formato(resumen.cargo)) + "%0A" +
+        "Total estimado a pagar en una semana: " + encodeURIComponent(formato(resumen.total)) + "%0A%0A" +
+        "Entiendo que es una solicitud sujeta a revisión y autorización.";
+      const numero = WHATSAPP_EMPRESA.replace(/\D/g, "");
+      window.open("https://wa.me/" + numero + "?text=" + mensaje, "_blank", "noopener");
+    });
+  </script>
+</body>
+</html>
